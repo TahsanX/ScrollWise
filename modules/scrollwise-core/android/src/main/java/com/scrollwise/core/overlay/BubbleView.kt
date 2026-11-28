@@ -46,6 +46,8 @@ class BubbleView(context: Context) : View(context) {
   private var shownProgress = 0f
   private var progressAnimator: ValueAnimator? = null
   private var count = 0
+  private var pop = 1f
+  private var popAnimator: ValueAnimator? = null
 
   private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     color = Color.WHITE
@@ -91,12 +93,21 @@ class BubbleView(context: Context) : View(context) {
     count = value
     contentDescription = "$value reels today"
     // A small pop each time a reel lands, so the number feels like it moved.
-    animate().cancel()
-    scaleX = 1.12f
-    scaleY = 1.12f
-    animate().scaleX(1f).scaleY(1f).setDuration(260)
-      .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
-    invalidate()
+    //
+    // Drawn as a canvas scale with its own animator, never through View.animate():
+    // the controller owns the view's alpha/scale for its pop-in, drag and dismiss
+    // animations, and cancelling those here left a freshly added bubble stuck at
+    // alpha 0 — on screen, counting, and invisible.
+    popAnimator?.cancel()
+    popAnimator = ValueAnimator.ofFloat(1.14f, 1f).apply {
+      duration = 260
+      interpolator = android.view.animation.OvershootInterpolator(3f)
+      addUpdateListener {
+        pop = it.animatedValue as Float
+        invalidate()
+      }
+      start()
+    }
   }
 
   /** [fraction] of the cap, or a negative number when there is no cap. */
@@ -132,6 +143,8 @@ class BubbleView(context: Context) : View(context) {
     val cx = width / 2f
     val cy = height / 2f
     val r = discSize / 2f
+    canvas.save()
+    canvas.scale(pop, pop, cx, cy)
 
     // Shadow tinted with the fill, never flat grey, so it reads as a glow on dark
     // feeds and a soft drop on light ones.
@@ -167,6 +180,7 @@ class BubbleView(context: Context) : View(context) {
     }
     val baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
     canvas.drawText(label, cx, baseline, textPaint)
+    canvas.restore()
   }
 
   private fun withAlpha(color: Int, alpha: Int) =
@@ -174,7 +188,8 @@ class BubbleView(context: Context) : View(context) {
 
   companion object {
     const val DISC_DP = 56f
-    const val SHADOW_DP = 8f
+    /** Room for the soft shadow and the 14% count pop around the disc. */
+    const val SHADOW_DP = 12f
 
     fun levelFor(count: Int, limit: Int): Level = when {
       limit <= 0 -> Level.CALM

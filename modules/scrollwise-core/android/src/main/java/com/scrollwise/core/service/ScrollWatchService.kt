@@ -256,7 +256,10 @@ class ScrollWatchService : AccessibilityService() {
   private fun runProbe() {
     lastProbeAt = SystemClock.uptimeMillis()
     val now = System.currentTimeMillis()
-    val root = runCatching { rootInActiveWindow }.getOrNull()
+    // Android hands back no root for a moment during window transitions and while an
+    // overlay is being touched. That is "cannot see", not "left the feed": treating it
+    // as an exit hid the bubble and restarted the sitting every time it happened.
+    val root = runCatching { rootInActiveWindow }.getOrNull() ?: return
     try {
       val pkg = root?.packageName?.toString()
       // Our own limit panel is in front: nothing has changed about the feed.

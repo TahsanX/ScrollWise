@@ -11,39 +11,40 @@ Everything is stored on the device. No accounts, no servers, no analytics. The a
 ships **without Android's `INTERNET` permission**, so it is structurally incapable of
 sending your data anywhere.
 
-[![Download Latest APK](https://img.shields.io/badge/Download-Latest%20APK-blue?style=for-the-badge&logo=android)](https://expo.dev/accounts/tahsan_x0/projects/mrdoomscroller/builds/622a17c4-a507-444b-a55c-52bc00476f0d)
+[![Download Latest APK](https://img.shields.io/badge/Download-Latest%20APK-blue?style=for-the-badge&logo=android)](https://expo.dev/artifacts/eas/zuKCUPPoRj3k4Bo9KWP_2oqPcDtG2xF2bNz39mG96lg.apk)
 
 Android only. See [Why not iOS](#why-not-ios).
-
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/images/screen-today.png" width="22%" alt="Today — Ellie in sleepy mood, 21 reels, Instagram 16 / Facebook 5"/>
-  <img src="docs/images/screen-insights.png" width="22%" alt="Insights — 7-day chart, extremes, daily totals"/>
-  <img src="docs/images/screen-limit.png" width="22%" alt="Limit reached — full-screen interstitial at 20 reels"/>
-  <img src="docs/images/screen-limits.png" width="22%" alt="Limits — ring showing 21 of 20, daily cap and per-sitting controls"/>
+  <img src="docs/images/screen-today.jpg" width="19%" alt="Today — Ellie worried at 148 reels, no cap set, tracking mode tiles below"/>
+  <img src="docs/images/screen-insights-totals.jpg" width="19%" alt="Insights — 30-day totals, 7-day chart, extremes"/>
+  <img src="docs/images/screen-insights-apps.jpg" width="19%" alt="Insights — ranked per-app breakdown and the hour-of-day heatmap"/>
+  <img src="docs/images/screen-limits-cap.jpg" width="19%" alt="Limits — the ring and the daily cap chips"/>
+  <img src="docs/images/screen-limits-mode.jpg" width="19%" alt="Limits — per-sitting chips and what happens at the limit"/>
 </p>
-
-## Ellie's moods
-
 <p align="center">
-  <img src="docs/images/ellie-moods.png" width="90%" alt="Ellie in content, proud, watchful, worried and sleepy moods"/>
+  <img src="docs/images/screen-settings.jpg" width="19%" alt="Settings — tracking mode, permissions both granted, floating bubble toggle"/>
 </p>
 
-*Drawn in <code>react-native-svg</code>; not an asset file. Each expression is a different set of shapes — the same component, different values.*
+_On-device captures, with both permissions granted and real counts from daily use._
+
+## Demo
+
+[Clip 1](docs/demo/demo-1.mp4) · [Clip 2](docs/demo/demo-2.mp4) — on-device recordings; open either to play it inline on GitHub.
 
 ---
 
 ## Status
 
-| Layer | State |
-| --- | --- |
-| Native module, service, detector, storage, overlay, widget, limits | Written |
-| TypeScript app (dashboard, onboarding, limits, history, settings, calibration) | Written, `tsc --noEmit` clean |
-| Detection profiles for the five apps | View ids taken from a shipped competitor APK; **not yet confirmed on a device** |
-| Gradle / Kotlin compile | **Never run locally.** No JDK or Android SDK on the dev machine; EAS builds it |
-| Device testing | One round done. Accuracy was under 30%; detection has since been rebuilt |
+| Layer                                                                          | State                                                                           |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Native module, service, detector, storage, overlay, widget, limits             | Written                                                                         |
+| TypeScript app (dashboard, onboarding, limits, history, settings, calibration) | Written, `tsc --noEmit` clean                                                   |
+| Detection profiles for the five apps                                           | View ids taken from a shipped competitor APK; **not yet confirmed on a device** |
+| Gradle / Kotlin compile                                                        | **Never run locally.** No JDK or Android SDK on the dev machine; EAS builds it  |
+| Device testing                                                                 | One round done. Accuracy was under 30%; detection has since been rebuilt        |
 
 The honest summary: the TypeScript half is verified by `tsc` and ESLint, and the
 counting rules are pure functions with unit tests. The Kotlin has never been through
@@ -130,7 +131,7 @@ failures were all structural rather than tuning problems:
 - **Profile scrolling counted as reels.** "Am I on a reel feed?" was decided on window
   events. Instagram sends none when you switch tabs, so opening a creator's profile
   from Reels left the feed "open" and every post scrolled past was counted.
-- **The same reel counted repeatedly.** Nothing identified *which* reel was on screen,
+- **The same reel counted repeatedly.** Nothing identified _which_ reel was on screen,
   so a bounce-back swipe, a comment sheet or a like tap all looked like movement.
 - **Indices and deltas are not trustworthy.** Instagram and TikTok report them
   inconsistently, and one swipe emits a burst of events.
@@ -171,9 +172,9 @@ skipping:` — one identity, three outcomes.
 
 ### Dwell time records, it does not gate
 
-A fast fling through twenty reels is the *worst* kind of scrollwiseing, so counting is
+A fast fling through twenty reels is the _worst_ kind of scrollwiseing, so counting is
 never gated on watch time. Dwell is recorded as data — it drives the hour heatmap and
-the per-reel average — with one exception: the reel already on screen when you *arrive*
+the per-reel average — with one exception: the reel already on screen when you _arrive_
 must stay there ~750ms before it counts, so passing through the Reels tab on the way
 somewhere else counts nothing.
 
@@ -191,7 +192,7 @@ call-to-action button labels every platform's ads carry.
 ### Privacy
 
 The labels exist only inside `Fingerprint.of()` and are hashed before it returns.
-Nothing readable is stored, logged or transmitted — debug logging prints the *reason*
+Nothing readable is stored, logged or transmitted — debug logging prints the _reason_
 and the first six characters of the hash, never the text. Combined with the absent
 `INTERNET` permission, there is no path by which a caption could leave the device.
 
@@ -328,13 +329,13 @@ What needs a device, per target app:
 - Swipe back up to a reel already counted — the number must not move.
 - Record pass/fail per app here, so the limits are documented rather than implied.
 
-| App | Verified | Notes |
-| --- | --- | --- |
-| Instagram | ☐ | surface + pause + identity ids all known |
-| YouTube | ☐ | `reel_recycler`; the ordinary player must not count |
-| TikTok | ☐ | highest risk: ids are obfuscated per build |
-| Facebook | ☐ | no ids; relies on the edge action column. News Feed must count zero |
-| Snapchat | ☐ | expect under-counting; little is exposed to accessibility |
+| App       | Verified | Notes                                                               |
+| --------- | -------- | ------------------------------------------------------------------- |
+| Instagram | ☐        | surface + pause + identity ids all known                            |
+| YouTube   | ☐        | `reel_recycler`; the ordinary player must not count                 |
+| TikTok    | ☐        | highest risk: ids are obfuscated per build                          |
+| Facebook  | ☐        | no ids; relies on the edge action column. News Feed must count zero |
+| Snapchat  | ☐        | expect under-counting; little is exposed to accessibility           |
 
 Battery, after an hour idle with the service enabled — expect effectively zero, since
 the service is scoped to five packages in `sw_accessibility_service_config.xml`:
@@ -347,12 +348,12 @@ adb shell dumpsys batterystats --charged com.scrollwise.app
 
 ## Data model
 
-| Table | Retention | Why |
-| --- | --- | --- |
-| `daily_stats` | forever | date, total, ad count, attributed watch time |
-| `daily_app_stats` | forever | per-app daily counts, normalised by app id |
-| `reel_events` | 30 days | one row per reel (with its ad flag); powers the heatmap and dwell averages |
-| `app_settings` | — | single row |
+| Table             | Retention | Why                                                                        |
+| ----------------- | --------- | -------------------------------------------------------------------------- |
+| `daily_stats`     | forever   | date, total, ad count, attributed watch time                               |
+| `daily_app_stats` | forever   | per-app daily counts, normalised by app id                                 |
+| `reel_events`     | 30 days   | one row per reel (with its ad flag); powers the heatmap and dwell averages |
+| `app_settings`    | —         | single row                                                                 |
 
 Per-app counts are a separate table rather than fixed columns because TikTok ships
 under two different package names by region and both must fold into one app — and so
@@ -387,7 +388,7 @@ system share sheet, so the user picks the destination.
   still in the habit tends to stick better than one that arrives at the end of the
   day.
 - **Detection rebuilt around screen state**, not scroll events, after the first
-  device test (see *How counting actually works*). The plan's three-tier scroll-event
+  device test (see _How counting actually works_). The plan's three-tier scroll-event
   detector is gone.
 - **The floating counter can be dismissed by dragging it onto an ✕**, for the rest of
   the sitting. Turning it off permanently stays a setting, so an accidental drop never
@@ -426,7 +427,7 @@ guessed wrong:
   screen, derives a per-reel identity, and classifies it as new / same / recently
   counted (its own log lines are `New scroll:` and `Recently counted, skipping:`);
 - the view ids each app actually exposes, including the comment-sheet and snackbar
-  ids that must *pause* counting rather than end the sitting;
+  ids that must _pause_ counting rather than end the sitting;
 - that ads are identified by whole-label markers and a fixed set of call-to-action
   button labels, not by keywords inside captions;
 - that the like/comment/share labels need translating for a non-English phone — it
